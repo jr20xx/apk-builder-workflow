@@ -1,7 +1,7 @@
 name: Build release APK and sync files with my custom FDroid repo
 
 on:
-  workflow_dispatch:
+  workflow_call:
 
 jobs:
     build_and_upload:
