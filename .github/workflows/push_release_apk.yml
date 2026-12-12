@@ -2,6 +2,15 @@ name: Build release APK and sync files with my custom FDroid repo
 
 on:
   workflow_call:
+    inputs:
+      fdroid_repo_location:
+        required: false
+        type: string
+        default: jr20xx/fdroid
+      fdroid_repo_target_branch:
+        required: false
+        type: string
+        default: main
 
 jobs:
     build_and_upload:
@@ -49,4 +58,6 @@ jobs:
             - name: Run Python script to upload the release APK to the custom FDroid repo
               run: python3 TEMP/.github/scripts/sync_fdroid_repo.py
               env:
+                FDROID_REPOSITORY_LOCATION_AT_GITHUB: ${{ inputs.fdroid_repo_location }}
+                FDROID_REPOSITORY_BRANCH_AT_GITHUB: ${{ inputs.fdroid_repo_target_branch }}
                 GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}

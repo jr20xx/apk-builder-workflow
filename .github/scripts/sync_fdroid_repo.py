@@ -18,9 +18,9 @@ def die(msg: str, code: int = 1) -> None:
     sys.exit(code)
 
 def main() -> int:
-    github_repo_location = "jr20xx/fdroid"
-    fdroid_repo_url = f"https://github.com/{github_repo_location}"
-    fdroid_repo_target_branch = "main"
+    fdroid_repo_location_at_github = os.environ.get("FDROID_REPOSITORY_LOCATION_AT_GITHUB") or die("Location of the custom FDroid repository at GitHub not declared")
+    fdroid_repo_url = f"https://github.com/{fdroid_repo_location_at_github}"
+    fdroid_repo_target_branch = os.environ.get("FDROID_REPOSITORY_BRANCH_AT_GITHUB") or die("Target branch of the custom FDroid repository at GitHub not declared")
     fdroid_repo_clone_directory_path = Path("fdroid").resolve()
 
     release_apk_file_path = Path("app/build/outputs/apk/release/app-release.apk").resolve()
@@ -77,7 +77,7 @@ def main() -> int:
             print(f"Updating basic metadata for {release_apk_package_name}")
             fdroid_metadata_destiny_file_path.write_bytes(original_metadata_file_bytes)
     else:
-        print(f"Copying basic metadata for {release_apk_package_name} to {github_repo_location}")
+        print(f"Copying basic metadata for {release_apk_package_name} to {fdroid_repo_location_at_github}")
         fdroid_metadata_destiny_file_path.parent.mkdir(parents=True, exist_ok=True)
         fdroid_metadata_destiny_file_path.write_bytes(original_metadata_file_bytes)
 
@@ -140,7 +140,7 @@ def main() -> int:
         run(["git", "-c", f"http.https://github.com/.extraheader=AUTHORIZATION: basic {auth_header}",
              "push", "origin", fdroid_repo_target_branch],
              cwd=fdroid_repo_clone_directory_path,
-             display=f"Pushing changes to {github_repo_location}",)
+             display=f"Pushing changes to {fdroid_repo_location_at_github}",)
     except subprocess.CalledProcessError:
         die(f"Failed to push the changes to {fdroid_repo_url}")
 
